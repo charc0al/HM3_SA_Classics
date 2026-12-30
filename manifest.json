@@ -1,7 +1,7 @@
 {
 	"id": "Charc0al.SilentAssassinClassics",
 	"name": "Silent Assassin Classic Challenges",
-	"description": "Adds a challenge to The Classics in Peacock. Earn Silent Assassin without activating Instinct at any point in the mission.",
+	"description": "Adds optional Silent Assassin challenges to The Classics in Peacock.",
 	"authors": ["Charc0al"],
 	"version": "1.0.0",
 	"url": "https://github.com/charc0al/HM3_SA_Classics",
@@ -10,15 +10,43 @@
 		"supportedGames": ["h3"]
 	},
 	"data": {
-		"contentFolders": ["content"],
-		"peacockPlugins": ["NoInstinct.plugin.js"],
-		"localisation": {
-			"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_NAME": {
-				"english": "Silent Assassin, No Instinct"
-			},
-			"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_DESC": {
-				"english": "Complete the mission with a Silent Assassin rating without ever using Instinct. Turning off instinct in the menu is recommended but not required."
+		"peacockPlugins": ["NoInstinct.plugin.js"]
+	},
+	"options": [
+		{
+			"id": "no-instinct",
+			"type": "boolean",
+			"name": "Silent Assassin, No Instinct",
+			"description": "Earn Silent Assassin without activating Instinct.",
+			"defaultValue": true,
+			"data": {
+				"contentFolders": ["content"],
+				"localisation": {
+					"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_NAME": {
+						"english": "Silent Assassin, No Instinct"
+					},
+					"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_DESC": {
+						"english": "Complete the mission with a Silent Assassin rating without ever using Instinct. Turning off instinct in the menu is recommended but not required."
+					}
+				}
+			}
+		},
+		{
+			"id": "no-ko",
+			"type": "boolean",
+			"name": "Silent Assassin, No KO",
+			"description": "Earn Silent Assassin without any NPC being knocked out, including targets.",
+			"defaultValue": true,
+			"data": {
+				"localisation": {
+					"UI_CHALLENGES_CHARC0AL_NO_KO_NAME": {
+						"english": "Silent Assassin, No KO"
+					},
+					"UI_CHALLENGES_CHARC0AL_NO_KO_DESC": {
+						"english": "Complete the mission with a Silent Assassin rating without anyone being knocked out, including targets."
+					}
+				}
 			}
 		}
-	}
+	]
 }

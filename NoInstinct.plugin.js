@@ -1,12 +1,26 @@
 const { createHash } = require("node:crypto")
 const { log, LogLevel } = require("@peacockproject/core/loggingInterop")
 
-const plugin = "Charc0al.SilentAssassinNoInstinct"
-const activation = "Charc0alInstinctActivated"
-const title = "UI_CHALLENGES_CHARC0AL_NO_INSTINCT_NAME"
+const plugin = "Charc0al.SilentAssassinClassics"
+const deez = [
+	{
+		option: "no-instinct",
+		key: "UI_CHALLENGES_CHARC0AL_NO_INSTINCT",
+		event: "Charc0alInstinctActivated",
+		namespace: "Charc0al.SilentAssassinNoInstinct",
+		order: 1
+	},
+	{
+		option: "no-ko",
+		key: "UI_CHALLENGES_CHARC0AL_NO_KO",
+		event: "Pacify",
+		namespace: "Charc0al.SilentAssassinNoKO",
+		order: 2
+	}
+]
 
-function challengeId(sourceId) {
-	const bytes = createHash("sha1").update(sourceId.replace(/-/g, ""), "hex").update(plugin).digest().subarray(0, 16)
+function challengeId(sourceId, namespace) {
+	const bytes = createHash("sha1").update(sourceId.replace(/-/g, ""), "hex").update(namespace).digest().subarray(0, 16)
 	bytes[6] = (bytes[6] & 0x0f) | 0x50
 	bytes[8] = (bytes[8] & 0x3f) | 0x80
 	const hex = bytes.toString("hex")
@@ -14,7 +28,7 @@ function challengeId(sourceId) {
 }
 
 function isSilentAssassin(source) {
-	if (source.inGroup !== "classic" || source.Name === title || source.Definition?.Scope !== "session") 
+	if (source.inGroup !== "classic" || deez.some(({ key }) => source.Name === key + "_NAME") || source.Definition?.Scope !== "session")
 		return false
 	if (!source.Definition.States?.Start?.ContractEnd)
 		return false
@@ -25,46 +39,54 @@ function isSilentAssassin(source) {
 	)
 }
 
-function registerChallenges(service) {
+function registerChallenges(service, variant) {
 	let added = 0
 	for (const id of service.getChallengeIds("h3")) {
 		const source = service.getChallengeById(id, "h3")
 		if (!isSilentAssassin(source)) 
 			continue
-		const newId = challengeId(id)
+		const newId = challengeId(id, variant.namespace)
 		if (service.getChallengeById(newId, "h3")) 
 			continue
 
 		const copy = JSON.parse(JSON.stringify(source))
 		copy.Id = newId
-		copy.Name = title
-		copy.Description = "UI_CHALLENGES_CHARC0AL_NO_INSTINCT_DESC"
+		copy.Name = variant.key + "_NAME"
+		copy.Description = variant.key + "_DESC"
 		copy.Drops = []
-		copy.OrderIndex = (source.OrderIndex ?? 10000) + 1
+		copy.OrderIndex = (source.OrderIndex ?? 10000) + variant.order
 		for (const [name, state] of Object.entries(copy.Definition.States)) {
-			if (name !== "Success" && name !== "Failure") state[activation] = { Transition: "Failure" }
+			if (name !== "Success" && name !== "Failure")
+				state[variant.event] = { Transition: "Failure" }
 		}
 		service.registerChallenge(copy, source.inGroup, source.inLocation, "h3")
 		added++
 	}
 	if (added) 
-		log(LogLevel.INFO, `[No Instinct] Registered ${added} new Classics challenges.`)
+		log(LogLevel.INFO, `[${variant.option}] Registered ${added} new Classics challenges.`)
 }
 
-module.exports = function NoInstinct(controller) {
+module.exports = function SilentAssassinChallenges(controller) {
+	const options = controller.smf.lastDeploy.modOptions?.[plugin]
+	const nuts = deez.filter(({ option }) => options?.[option]?.value ?? true)
+	if (!nuts.length)
+		return
+	const register = () => {
+		for (const variant of nuts)
+			registerChallenges(controller.challengeService, variant)
+	}
 	controller.hooks.serverStart.tap(plugin, () => {
-		registerChallenges(controller.challengeService)
+		register()
 		controller.hooks.onUserLogin.tap(plugin, (version) => {
-			if (version === "h3") 
-				registerChallenges(controller.challengeService)
+			if (version === "h3")
+				register()
 		})
 	})
 
-	let instinctUseSeen = false
+	const dangling = new Set(nuts.map(({ event }) => event))
 	controller.hooks.newEvent.tap(plugin, (event) => {
-		if (!instinctUseSeen && event.Name === activation) {
-			instinctUseSeen = true
-			log(LogLevel.INFO, "[No Instinct] First Instinct activation received by Peacock.")
+		if (dangling.delete(event.Name)) {
+			log(LogLevel.INFO, `[Silent Assassin Classics] First ${event.Name} event received.`)
 		}
 	})
 }
