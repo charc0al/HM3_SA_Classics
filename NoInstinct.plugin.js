@@ -21,7 +21,7 @@ const deez = [
 	},
 	{
 		option: "no-loadout",
-		image: "images/backgrounds/career_inventory.jpg",
+		image: "images/evergreen/scorescreen/hitman-debriefing-mission-won.png",
 		key: "UI_CHALLENGES_CHARC0AL_NO_LOADOUT",
 		event: "StashpointItemSpawn",
 		namespace: "Charc0al.SilentAssassinNoLoadout",
