@@ -18,6 +18,14 @@ const deez = [
 		event: "Pacify",
 		namespace: "Charc0al.SilentAssassinNoKO",
 		order: 2
+	},
+	{
+		option: "no-loadout",
+		image: "images/backgrounds/career_inventory.jpg",
+		key: "UI_CHALLENGES_CHARC0AL_NO_LOADOUT",
+		event: "StashpointItemSpawn",
+		namespace: "Charc0al.SilentAssassinNoLoadout",
+		order: 3
 	}
 ]
 
@@ -58,7 +66,70 @@ function isSilentAssassin(source) {
 	)
 }
 
-function registerChallenges(service, variant) {
+function startedEmpty(value, contract) {
+	if (!Array.isArray(value?.Loadout)) return false
+
+	// The game adds 47's camera automatically. The Final Test also supplies
+	// mandatory equipment. Allow only the quantities the contract requires.
+	const camera = "f3f8ac31-195d-4701-9e7c-775d621a405a"
+	const allowed = [camera, value.Disguise]
+	for (const item of contract?.Data?.MandatoryLoadout ?? [])
+		allowed.push(item.Properties?.RepositoryId)
+
+	const remaining = allowed.filter(Boolean).map((id) => id.toLowerCase())
+	return value.Loadout.every((item) => {
+		const index = remaining.indexOf(item?.RepositoryId?.toLowerCase())
+		if (index < 0) return false
+		remaining.splice(index, 1)
+		return true
+	})
+}
+
+function trackLoadout(controller, ids) {
+	const {
+		contractSessions
+	} = require("@peacockproject/core/eventHandler")
+
+	function currentChallenge(session) {
+		if (session?.gameVersion !== "h3") return
+		for (const id of ids) {
+			const progress = session.challengeContexts?.[id]
+			if (progress?.state === "Start") return progress
+		}
+	}
+
+	controller.hooks.newEvent.tap(plugin, (event, _, session) => {
+		if (event.Name !== "ContractStart") return
+		const progress = currentChallenge(session)
+		if (!progress) return
+		const contract = controller.resolveContract(
+			session.contractId,
+			"h3"
+		)
+		const empty = startedEmpty(event.Value, contract)
+		if (empty) progress.context.StartedEmpty = true
+		else progress.state = "Failure"
+		log(
+			LogLevel.INFO,
+			`[No Loadout] Empty starting equipment slots: ${empty}`
+		)
+	})
+
+	// Agency pickups and hidden stashes arrive on the separate metrics stream.
+	// Match the exact session so a late report cannot fail a restarted mission.
+	controller.hooks.newMetricsEvent.tap(plugin, (metric) => {
+		if (metric.Name !== "StashpointItemSpawn") return
+		const session = contractSessions.get(
+			metric.Properties?.ContractSessionId
+		)
+		const progress = currentChallenge(session)
+		if (!progress) return
+		progress.state = "Failure"
+		log(LogLevel.INFO, "[No Loadout] Smuggled item spawned.")
+	})
+}
+
+function registerChallenges(service, variant, loadoutIds) {
 	let added = 0
 	for (const id of service.getChallengeIds("h3")) {
 		const source = service.getChallengeById(id, "h3")
@@ -73,6 +144,13 @@ function registerChallenges(service, variant) {
 		copy.ImageName = variant.image
 		copy.Drops = []
 		copy.OrderIndex = (source.OrderIndex ?? 10000) + variant.order
+		if (variant.option === "no-loadout") {
+			loadoutIds.add(newId)
+			const end = copy.Definition.States.Start.ContractEnd
+			end.Condition = {
+				$and: [{ $eq: ["$.StartedEmpty", true] }, end.Condition]
+			}
+		}
 		for (const [name, state] of Object.entries(
 			copy.Definition.States
 		)) {
@@ -100,9 +178,16 @@ module.exports = function SilentAssassinChallenges(controller) {
 		({ option }) => options?.[option]?.value ?? true
 	)
 	if (!nuts.length) return
+	const loadoutIds = new Set()
+	if (nuts.some(({ option }) => option === "no-loadout"))
+		trackLoadout(controller, loadoutIds)
 	const register = () => {
 		for (const variant of nuts)
-			registerChallenges(controller.challengeService, variant)
+			registerChallenges(
+				controller.challengeService,
+				variant,
+				loadoutIds
+			)
 	}
 	controller.hooks.serverStart.tap(plugin, () => {
 		register()

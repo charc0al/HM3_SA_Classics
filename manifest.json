@@ -47,6 +47,23 @@
 					}
 				}
 			}
+		},
+		{
+			"id": "no-loadout",
+			"type": "boolean",
+			"name": "Silent Assassin, No Loadout",
+			"description": "Earn Silent Assassin with all optional equipment and smuggling slots empty.",
+			"defaultValue": true,
+			"data": {
+				"localisation": {
+					"UI_CHALLENGES_CHARC0AL_NO_LOADOUT_NAME": {
+						"english": "Silent Assassin, No Loadout"
+					},
+					"UI_CHALLENGES_CHARC0AL_NO_LOADOUT_DESC": {
+						"english": "Complete the mission with a Silent Assassin rating. Leave all optional equipment and smuggling slots empty. You may use items found during the mission."
+					}
+				}
+			}
 		}
 	]
 }
