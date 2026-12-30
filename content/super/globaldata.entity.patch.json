@@ -1,0 +1,44 @@
+{
+	"factory": "[assembly:/_pro/scenes/bricks/globaldata.brick].pc_entitytype",
+	"blueprint": "[assembly:/_pro/scenes/bricks/globaldata.brick].pc_entityblueprint",
+	"patch": [
+		{
+			"PatchEntity": [
+				"215d7c1cca01f4c6",
+				{
+					"AddEventConnection": [
+						"OnTrue",
+						"Trigger",
+						"cafec6705801e16d"
+					]
+				}
+			]
+		},
+		{
+			"AddEntity": [
+				"cafec6705801e16d",
+				{
+					"parent": "c72178a364301ec2",
+					"name": "ContractsEvent_InstinctActivated",
+					"factory": "[modules:/zcontractsevententity.class].pc_entitytype",
+					"blueprint": "[modules:/zcontractsevententity.class].pc_entityblueprint",
+					"properties": {
+						"m_sName": {
+							"type": "ZString",
+							"value": "Charc0alInstinctActivated"
+						},
+						"m_bTriggerOnValue": {
+							"type": "bool",
+							"value": false
+						},
+						"m_bSendDirectly": {
+							"type": "bool",
+							"value": true
+						}
+					}
+				}
+			]
+		}
+	],
+	"patchVersion": 7
+}

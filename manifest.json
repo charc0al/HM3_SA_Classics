@@ -1,13 +1,24 @@
 {
-	"$schema": "https://raw.githubusercontent.com/hitman-rs/simple-mod-framework/main/docs/.gitbook/assets/manifest-schema.json",
-	"version": "0.1.0",
-	"id": "YourPreferredAlias.AnIDForTheMod",
-	"name": "Test Mod",
-	"description": "A truly amazing mod",
-	"authors": ["Your Preferred Alias"],
-	"frameworkVersion": "3.0.0",
-	"url": null,
+	"id": "Charc0al.SilentAssassinClassics",
+	"name": "Silent Assassin Classic Challenges",
+	"description": "Adds a challenge to The Classics in Peacock. Earn Silent Assassin without activating Instinct at any point in the mission.",
+	"authors": ["Charc0al"],
+	"version": "1.0.0",
+	"url": "https://github.com/charc0al/HM3_SA_Classics",
+	"frameworkVersion": "3.0.11",
 	"conditions": {
 		"supportedGames": ["h3"]
+	},
+	"data": {
+		"contentFolders": ["content"],
+		"peacockPlugins": ["NoInstinct.plugin.js"],
+		"localisation": {
+			"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_NAME": {
+				"english": "Silent Assassin, No Instinct"
+			},
+			"UI_CHALLENGES_CHARC0AL_NO_INSTINCT_DESC": {
+				"english": "Complete the mission with a Silent Assassin rating without ever using Instinct. Turning off instinct in the menu is recommended but not required."
+			}
+		}
 	}
 }
